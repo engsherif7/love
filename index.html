@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حكايتنا مع أسماء ❤️</title>
+    <style>
+        /* توسيط كل شيء في منتصف الصفحة تماماً */
+        body { 
+            background-color: #fff0f5; 
+            font-family: 'Arial', sans-serif; 
+            text-align: center; 
+            margin: 0; 
+            padding: 0; 
+            overflow-x: hidden; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; /* ملء كامل ارتفاع الشاشة */
+        }
+
+        .page { 
+            display: none; 
+            width: 90%; 
+            max-width: 450px; 
+            background: rgba(255, 255, 255, 0.3); /* خلفية شفافة بسيطة لتعميق التصميم */
+            padding: 30px; 
+            border-radius: 30px;
+            box-sizing: border-box;
+        }
+
+        .active { display: block; }
+        
+        h1 { color: #ff4d6d; font-size: 2.2rem; margin-bottom: 40px; }
+
+        /* حاوية الأزرار في الصفحة الأولى */
+        .btn-container { 
+            position: relative; 
+            height: 300px; /* مساحة كافية للهروب داخل النطاق */
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-main { 
+            padding: 15px 40px; 
+            border-radius: 20px; 
+            border: none; 
+            font-size: 20px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: transform 0.2s; 
+            z-index: 10;
+        }
+
+        #yesBtn { background-color: #ff4d6d; color: white; box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4); }
+
+        #noBtn { 
+            background-color: #eee; 
+            color: #555; 
+            position: absolute; 
+            transition: all 0.2s ease; /* تنعيم حركة الهروب */
+            z-index: 5;
+        }
+
+        /* صفحة العداد */
+        .counter { background: white; padding: 20px; border-radius: 25px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); margin: 20px 0; }
+        #timer { display: flex; flex-direction: column; gap: 8px; }
+        .unit-row { display: flex; justify-content: space-between; padding: 12px 20px; background: #fffafa; border-bottom: 1px solid #ffe4e1; font-size: 22px; font-weight: bold; }
+        .unit-row span:last-child { color: #ff4d6d; font-size: 16px; }
+
+        .action-btn { background-color: #ff8fab; color: white; border: none; padding: 18px; margin: 10px 0; border-radius: 15px; width: 100%; font-size: 18px; font-weight: bold; cursor: pointer; }
+
+        .heart { position: fixed; bottom: -10px; color: #ff4d6d; animation: float 4s linear infinite; z-index: -1; }
+        @keyframes float { to { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="page1" class="page active">
+        <h1>بحبك ❤️<br>وإنتي؟</h1>
+        <div class="btn-container" id="area">
+            <button id="yesBtn" class="btn-main" onclick="startStory()">بحبك</button>
+            <button id="noBtn" class="btn-main" onmouseover="moveNo()" onclick="moveNo()">لا 😭</button>
+        </div>
+    </div>
+
+    <div id="page2" class="page">
+        <h1>💖 حكايتنا 💖</h1>
+        <div class="counter">
+            <div id="timer"></div>
+        </div>
+        <button class="action-btn" onclick="alert('إنتي أجمل دكتورة في حياتي ❤️')">❤️ كلمة من قلبي</button>
+        <button class="action-btn" onclick="alert('يقولونَ: صبراً.. والصبـرُ في عينيكِ مستحيلُ...')">💌 رسالة خاصة</button>
+    </div>
+
+    <script>
+        function moveNo() {
+            const noBtn = document.getElementById('noBtn');
+            const area = document.getElementById('area');
+            
+            // حساب الحدود بحيث لا يخرج الزرار عن "حاوية الأزرار" ولا يختفي
+            const maxX = area.clientWidth - noBtn.offsetWidth;
+            const maxY = area.clientHeight - noBtn.offsetHeight;
+
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        function startStory() {
+            document.getElementById('page1').style.display = 'none';
+            document.getElementById('page2').style.display = 'block';
+            setInterval(updateTimer, 1000);
+            setInterval(createHeart, 600);
+        }
+
+        function updateTimer() {
+            const start = new Date('2023-08-27T18:30:00');
+            const now = new Date();
+            let diff = now - start;
+
+            const units = [
+                { val: Math.floor(diff / (1000*60*60*24*365.25)), label: "سنة" },
+                { val: Math.floor((diff / (1000*60*60*24*30.44)) % 12), label: "شهر" },
+                { val: Math.floor((diff / (1000*60*60*24)) % 30), label: "يوم" },
+                { val: Math.floor((diff / (1000*60*60)) % 24), label: "ساعة" },
+                { val: Math.floor((diff / (1000*60)) % 60), label: "دقيقة" },
+                { val: Math.floor((diff / 1000) % 60), label: "ثانية" }
+            ];
+
+            document.getElementById('timer').innerHTML = units
+                .map(u => `<div class="unit-row"><span>${u.val}</span><span>${u.label}</span></div>`)
+                .join('');
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 20 + 15 + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
